@@ -5,6 +5,7 @@ import numpy as np
 import pygame
 from utility import play_q_table
 from cat_env import make_env
+import matplotlib.pyplot as plt
 #############################################################################
 # TODO: YOU MAY ADD ADDITIONAL IMPORTS OR FUNCTIONS HERE.                   #
 #############################################################################
@@ -36,15 +37,17 @@ def train_bot(cat_name, render: int = -1):
     #############################################################################
     
     learning_rate = 0.2
-    discount_factor = 0.99
+    discount_factor = 0.5
     exploration_prob = 1.0  # Start with high exploration
-    exploration_decay = 0.9992  # Decay exploration over time
+
+    #previously exploration_decay = 0.9992, 0.992, 0.9967
+    exploration_decay = 0.9992  # Decay exploration over time 
     min_exploration = 0.05  # Minimum exploration rate
     
     n_actions = env.action_space.n 
     
-
-
+    treward_p_ep = []
+    total_steps = 0 # This is for average steps per cat training
 
 
     
@@ -70,7 +73,9 @@ def train_bot(cat_name, render: int = -1):
         done = False
         max_steps = 100  
         steps = 0
+        total_reward = 0.0
         
+
         # Run episode until cat is caught or max steps reached
         while not done and steps < max_steps:
             # Epsilon-greedy action selection
@@ -123,6 +128,8 @@ def train_bot(cat_name, render: int = -1):
                 if current_state == next_state_int:
                     step_reward = -0.3
             
+            total_reward += step_reward # we need to track total reward regardless of step condition
+
             # Q-learning update
             best_next_action = np.argmax(q_table[next_state_int])
             td_target = step_reward + discount_factor * q_table[next_state_int][best_next_action]
@@ -141,7 +148,8 @@ def train_bot(cat_name, render: int = -1):
         # Decay exploration rate
         exploration_prob = max(min_exploration, exploration_prob * exploration_decay)
         
-        
+        treward_p_ep.append(total_reward) #so at this point, we finished an episode, so we log total reward
+        total_steps += steps
         #############################################################################
         # END OF YOUR CODE. DO NOT MODIFY ANYTHING BEYOND THIS LINE.                #
         #############################################################################
@@ -152,4 +160,17 @@ def train_bot(cat_name, render: int = -1):
             play_q_table(viz_env, q_table, max_steps=100, move_delay=0.02, window_title=f"{cat_name}: Training Episode {ep}/{episodes}")
             print('episode', ep)
 
+    # (uncomment if gs2 makita plot after training) for sake of reporting, we plot the total reward for each episode 
+    # plt.figure()
+    # plt.title("Total Reward per Ep for " + cat_name)
+    # plt.xlabel('Episode')
+    # plt.ylabel('Total Reward')
+    # plt.grid(True)
+    # plt.plot(treward_p_ep)
+    # plt.draw()
+    # plt.pause(0.1)
+    # input("Press Enter to stop displaying of plot")
+    # plt.close()
+    # print("Average steps per episode for" + cat_name + ":", total_steps / episodes)
+    
     return q_table
