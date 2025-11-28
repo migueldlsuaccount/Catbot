@@ -64,11 +64,11 @@ def train_bot(cat_name, render: int = -1):
         # 5. Update the Q-table accordingly based on agent's rewards.                #
         ############################################################################## 
         # Reset environment for new episode
-        state_int = env.reset()[0]  # env.reset() returns (obs, info)
+        state_int = env.reset()[0]  
         current_state = state_int
         prev_state = 0
         done = False
-        max_steps = 100  # Limit steps per episode
+        max_steps = 100  
         steps = 0
         
         # Run episode until cat is caught or max steps reached
